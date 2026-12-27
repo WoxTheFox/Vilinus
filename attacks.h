@@ -82,11 +82,12 @@ inline Bitboard PAWN_ATTACKS[2][64] = {};
             const Square target = makeSquare(f, r);
             setBit(attacks, target);
 
-            if (getBit(occupancy, target)) {break;}
+                if (getBit(occupancy, target)) {break;}
         }
     }
     return attacks;
 }
+
 [[nodiscard]] constexpr Bitboard rookAttacks(const Square sq, const Bitboard occupancy) noexcept
 {
     return slidingAttacks(sq, occupancy, ROOK_DIRECTIONS);
@@ -100,20 +101,6 @@ inline Bitboard PAWN_ATTACKS[2][64] = {};
 [[nodiscard]] constexpr Bitboard queenAttacks(const Square sq, const Bitboard occupancy) noexcept
 {
     return rookAttacks(sq, occupancy) | bishopAttacks(sq, occupancy);
-}
-
-
-inline void initAttacks() noexcept
-{
-    for (int i = 0; i < 64; i++)
-    {
-        const auto sq = static_cast<Square>(i);
-
-        KNIGHT_ATTACKS[i] = knightAttacks(sq);
-        KING_ATTACKS[i] = kingAttacks(sq);
-        PAWN_ATTACKS[WHITE][i] = pawnAttacks(sq, WHITE);
-        PAWN_ATTACKS[BLACK][i] = pawnAttacks(sq, BLACK);
-    }
 }
 
 [[nodiscard]] inline Bitboard pieceAttacks(PieceType type, Square sq, const Bitboard occupancy) noexcept
@@ -134,3 +121,29 @@ inline void initAttacks() noexcept
             return 0;
     }
 }
+
+[[nodiscard]] inline bool isSquareAttacked(const Position& pos, const Square sq, const Color attacking) noexcept
+{
+    const auto attacked = static_cast<Color>(attacking ^ 1);
+    if (KNIGHT_ATTACKS[sq] & pos.pieces[attacking][KNIGHT]) { return true; }
+    if (KING_ATTACKS[sq] & pos.pieces[attacking][KING]) { return true; }
+    if (PAWN_ATTACKS[attacked][sq] & pos.pieces[attacking][PAWN]) { return true; }
+    if (bishopAttacks(sq, pos.occupancy[BOTH]) & (pos.pieces[attacking][BISHOP] | pos.pieces[attacking][QUEEN])) { return true; }
+    if (rookAttacks(sq, pos.occupancy[BOTH]) & (pos.pieces[attacking][ROOK] | pos.pieces[attacking][QUEEN])) { return true; }
+
+    return false;
+}
+
+inline void initAttacks() noexcept
+{
+    for (int i = 0; i < 64; i++)
+    {
+        const auto sq = static_cast<Square>(i);
+
+        KNIGHT_ATTACKS[i] = knightAttacks(sq);
+        KING_ATTACKS[i] = kingAttacks(sq);
+        PAWN_ATTACKS[WHITE][i] = pawnAttacks(sq, WHITE);
+        PAWN_ATTACKS[BLACK][i] = pawnAttacks(sq, BLACK);
+    }
+}
+

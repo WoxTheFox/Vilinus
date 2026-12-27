@@ -118,3 +118,11 @@ inline void generatePawnMoves(const Position& pos, MoveList& mvl) noexcept
     addPawnPromotions(mvl, promotionRight, rightDelta, true);
 }
 
+inline void generateCastlingMoves(Position& pos, MoveList& mvl) noexcept
+{
+    const Color us = pos.onMove;
+    const auto them = static_cast<Color>(us ^ 1);
+
+
+}
+

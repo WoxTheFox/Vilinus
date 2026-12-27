@@ -61,6 +61,11 @@ enum Square
     NO_SQUARE
 };
 
+constexpr Bitboard short_castle_white = (1ULL << F1) | (1ULL << G1);
+constexpr Bitboard long_castle_white = (1ULL << B1) | (1ULL << C1) | (1ULL << D1);
+constexpr Bitboard short_castle_black = (1ULL << F8) | (1ULL << G8);
+constexpr Bitboard long_castle_black = (1ULL << B8) | (1ULL << C8) | (1ULL << D8);
+
 [[nodiscard]] constexpr int rankOf(Square sq) noexcept { return sq / 8; }
 
 [[nodiscard]] constexpr int fileOf(Square sq) noexcept { return sq % 8; }
